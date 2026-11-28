@@ -301,12 +301,13 @@ export const BudgetForm = ({
               onPress={() => setRemoveCurrentOpen(true)}
               color="danger"
               textValue="Delete This Month’s Budget"
+              className="group"
             >
               <div className="flex w-full items-center gap-3">
                 <HiOutlineTrash className="shrink-0" size={18} />
                 <div className="flex flex-col">
                   <span>Delete This Month’s Budget</span>
-                  <span className="text-xs text-default-500">
+                  <span className="text-xs text-default-500 group-hover:text-inherit">
                     Remove the current entry; earlier months stay unchanged.
                   </span>
                 </div>
@@ -325,12 +326,13 @@ export const BudgetForm = ({
             onPress={() => setRemoveAllWarningOpen(true)}
             color="danger"
             textValue="Remove All Budget History"
+            className="group"
           >
             <div className="flex w-full items-center gap-3">
               <HiOutlineTrash className="shrink-0" size={18} />
               <div className="flex flex-col">
                 <span>Remove All Budget History</span>
-                <span className="text-xs text-default-500">
+                <span className="text-xs text-default-500 group-hover:text-inherit">
                   Permanently delete past and future budget entries.
                 </span>
               </div>
