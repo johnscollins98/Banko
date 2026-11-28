@@ -158,6 +158,15 @@ export const SPENDING_CATEGORIES = [
   "DIVIDENDS",
 ] as const;
 
+export const stringToCategory = (
+  categoryString: string,
+): SpendingCategory | null => {
+  if (SPENDING_CATEGORIES.includes(categoryString as SpendingCategory)) {
+    return categoryString as SpendingCategory;
+  }
+  return null;
+};
+
 export type SpendingCategory = (typeof SPENDING_CATEGORIES)[number];
 
 export const CategoryIcons: Partial<Record<SpendingCategory, IconType>> = {

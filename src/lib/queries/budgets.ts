@@ -16,7 +16,7 @@ export const getAllBudgetsForUserAndCategory = async (
   const overridesWithFlag = overrides.map((o) => ({ ...o, isOverride: true }));
 
   return [...budgets, ...overridesWithFlag].sort(
-    (a, b) => a.date.getTime() - b.date.getTime(),
+    (a, b) => b.date.getTime() - a.date.getTime(),
   );
 };
 

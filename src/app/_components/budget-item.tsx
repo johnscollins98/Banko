@@ -26,6 +26,7 @@ export const BudgetItem = ({ budget }: { budget: BudgetWithOverride }) => {
   return (
     <>
       <div
+        onClick={() => setEditOpen(true)}
         className={`flex items-center justify-between rounded p-3 transition-colors duration-100 hover:bg-foreground-50`}
       >
         <div className="flex flex-col items-start gap-1">

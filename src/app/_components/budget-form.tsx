@@ -1,10 +1,6 @@
 "use client";
 
-import {
-  removeAllBudgetsForCategory,
-  removeBudget,
-  setBudget,
-} from "@/lib/actions/set-budget";
+import { removeBudget, setBudget } from "@/lib/actions/set-budget";
 import { SPENDING_CATEGORIES, SpendingCategory } from "@/lib/starling-types";
 import { Autocomplete, AutocompleteItem } from "@heroui/autocomplete";
 import { Button } from "@heroui/button";
@@ -86,7 +82,6 @@ export const BudgetForm = ({
   const [removeWarningOpen, setRemoveWarningOpen] = useState(false);
   const [revertPreviousOpen, setRevertPreviousOpen] = useState(false);
   const [removeCurrentOpen, setRemoveCurrentOpen] = useState(false);
-  const [removeAllWarningOpen, setRemoveAllWarningOpen] = useState(false);
   const [amount, setAmount] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] =
     useState<SpendingCategory | null>(null);
@@ -146,11 +141,6 @@ export const BudgetForm = ({
       date: startDate,
       isOverride: formSingleMonthOnly,
     });
-    router.refresh();
-  };
-
-  const onRemoveAllBudgets = async () => {
-    await removeAllBudgetsForCategory({ category });
     router.refresh();
   };
 
@@ -214,12 +204,12 @@ export const BudgetForm = ({
               );
               setBudgetModalOpen(true);
             }}
-            textValue="Update Budget From This Month"
+            textValue="Update From This Month"
           >
             <div className="flex w-full items-center gap-3">
               <HiOutlinePencilSquare className="shrink-0" size={18} />
               <div className="flex flex-col">
-                <span>Update Budget From This Month</span>
+                <span>Update From This Month</span>
                 <span className="text-xs text-default-500">
                   Set a new amount that carries forward.
                 </span>
@@ -240,12 +230,12 @@ export const BudgetForm = ({
                 router.refresh();
               });
             }}
-            textValue="Set To £0 From This Month"
+            textValue="Clear From This Month"
           >
             <div className="flex w-full items-center gap-3">
               <HiOutlineXMark className="shrink-0" size={18} />
               <div className="flex flex-col">
-                <span>Set To £0 From This Month</span>
+                <span>Clear From This Month</span>
                 <span className="text-xs text-default-500">
                   Set this month to zero and carry it forward until another
                   change.
@@ -308,7 +298,7 @@ export const BudgetForm = ({
                 <div className="flex flex-col">
                   <span>Delete This Month’s Budget</span>
                   <span className="text-xs text-default-500 group-hover:text-inherit">
-                    Remove the current entry; earlier months stay unchanged.
+                    Remove the current entry; future months stay unchanged.
                   </span>
                 </div>
               </div>
@@ -320,23 +310,6 @@ export const BudgetForm = ({
             className="h-2 cursor-default p-0 opacity-100"
           >
             <Divider />
-          </DropdownItem>
-          <DropdownItem
-            key="remove-all"
-            onPress={() => setRemoveAllWarningOpen(true)}
-            color="danger"
-            textValue="Remove All Budget History"
-            className="group"
-          >
-            <div className="flex w-full items-center gap-3">
-              <HiOutlineTrash className="shrink-0" size={18} />
-              <div className="flex flex-col">
-                <span>Remove All Budget History</span>
-                <span className="text-xs text-default-500 group-hover:text-inherit">
-                  Permanently delete past and future budget entries.
-                </span>
-              </div>
-            </div>
           </DropdownItem>
           <DropdownItem
             key="manage"
@@ -361,15 +334,6 @@ export const BudgetForm = ({
         description="Remove this month’s override. The recurring budget will apply again this month; past months will stay unchanged."
         confirmLabel="Revert Override"
         onConfirm={onRemoveBudget}
-        danger
-      />
-      <ConfirmationModal
-        isOpen={removeAllWarningOpen}
-        onClose={() => setRemoveAllWarningOpen(false)}
-        title={`Remove All ${categoryString} Budgets?`}
-        description={`Permanently delete all recurring budgets and monthly overrides for ${categoryString}, including past months. This cannot be undone.`}
-        confirmLabel="Remove All History"
-        onConfirm={onRemoveAllBudgets}
         danger
       />
       <ConfirmationModal

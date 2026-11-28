@@ -4,6 +4,7 @@ import { HiOutlineCash } from "react-icons/hi";
 import BudgetItem from "../_components/budget-item";
 import CategorySelect from "../_components/category-select";
 import Navbar from "../_components/navbar";
+import { RemoveBudgetsForm } from "../_components/remove-budgets-form";
 
 export default async function ManageBudgets(props: {
   searchParams: Promise<Record<string, string>>;
@@ -31,7 +32,13 @@ export default async function ManageBudgets(props: {
       />
       <div className="pl-safe pr-safe pt-safe md:pb-safe pb-[calc(5rem+env(safe-area-inset-bottom))]">
         <div className="mt-8 md:mt-0">
-          <h1 className="mb-4 text-3xl font-bold">Manage Budgets</h1>
+          <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <h1 className="text-3xl font-bold">Manage Budgets</h1>
+            <RemoveBudgetsForm
+              categoryString={searchParams.category ?? "total"}
+              numBudgets={budgetsForCategory.length}
+            />
+          </div>
           <div className="hidden md:block">
             <CategorySelect value={searchParams.category ?? "total"} />
           </div>

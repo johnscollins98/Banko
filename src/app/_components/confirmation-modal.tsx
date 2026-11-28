@@ -13,7 +13,7 @@ import SafeModal from "./safe-modal";
 interface Props {
   isOpen: boolean;
   onClose: () => void;
-  title: string;
+  title: ReactNode;
   description: ReactNode;
   confirmLabel: string;
   onConfirm: () => Promise<void>;
