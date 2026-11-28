@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useMainPageContext } from "../_contexts/main-page-context";
 
 interface Props {
   children: (isExpanded: boolean) => ReactNode;
@@ -38,7 +39,7 @@ const getVelocity = (delta: number, startTime: number) =>
   delta / Math.max(1, Date.now() - startTime);
 
 // Tracks summary element position. Waits for it if it streams in via Suspense.
-function useSummaryGeometry(summaryId: string) {
+function useSummaryGeometry(summaryId: string, offset: number) {
   const [geometry, setGeometry] = useState<{
     top: number;
     collapsedOffset: number;
@@ -85,13 +86,14 @@ function useSummaryGeometry(summaryId: string) {
       resizeObserver?.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, [summaryId]);
+  }, [summaryId, offset]);
 
   return geometry;
 }
 
 export default function TransactionFeedDrawer({ children: render }: Props) {
-  const geometry = useSummaryGeometry(SUMMARY_ID);
+  const { offsetNum } = useMainPageContext();
+  const geometry = useSummaryGeometry(SUMMARY_ID, offsetNum);
   const isLoading = geometry === null;
   const top = geometry?.top ?? 0;
   const collapsedOffset = geometry?.collapsedOffset ?? 0;
