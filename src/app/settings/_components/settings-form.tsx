@@ -97,10 +97,14 @@ export const SettingsForm = ({
             <div className="text-xl font-semibold">
               Please enter your settings
             </div>
-            <section className="flex flex-col gap-2 rounded-md bg-white p-4 shadow dark:bg-foreground-100">
+            <section className="flex flex-col gap-3 rounded-xl border border-foreground-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-foreground-50/80">
               <h2 className="text-lg font-semibold">Calendar Settings</h2>
               <Select
                 label="Calendar Style"
+                variant="bordered"
+                classNames={{
+                  trigger: "dark:border-white/15 dark:bg-background/50",
+                }}
                 selectedKeys={[monthBarrierOption]}
                 isInvalid={
                   !!validation.error?.formErrors.fieldErrors.monthBarrierOption
@@ -119,6 +123,10 @@ export const SettingsForm = ({
                 <Input
                   isRequired
                   label="Day"
+                  variant="bordered"
+                  classNames={{
+                    inputWrapper: "dark:border-white/15 dark:bg-background/50",
+                  }}
                   value={day}
                   isInvalid={
                     day != "" && !!validation.error?.formErrors.fieldErrors.day
@@ -130,6 +138,10 @@ export const SettingsForm = ({
               {monthBarrierOption === "LAST" && (
                 <Select
                   label="Day"
+                  variant="bordered"
+                  classNames={{
+                    trigger: "dark:border-white/15 dark:bg-background/50",
+                  }}
                   selectedKeys={day}
                   onChange={(e) => setDay(e.target.value)}
                   isRequired
@@ -144,16 +156,23 @@ export const SettingsForm = ({
                 </Select>
               )}
             </section>
-            <section className="flex flex-col gap-2 rounded-md bg-white p-4 shadow dark:bg-foreground-100">
+            <section className="flex flex-col gap-3 rounded-xl border border-foreground-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-foreground-50/80">
               <h2 className="text-lg font-semibold">Settle Up Settings</h2>
               <Checkbox
                 isSelected={useSettleUpLinkOverride}
                 onValueChange={setUseSettleUpLinkOverride}
+                classNames={{
+                  label: "text-foreground-700 dark:text-foreground",
+                }}
               >
                 Use settle-up link override
               </Checkbox>
               <Input
                 label="Settle Up Link"
+                variant="bordered"
+                classNames={{
+                  inputWrapper: "dark:border-white/15 dark:bg-background/50",
+                }}
                 value={settleUpLink}
                 isDisabled={!useSettleUpLinkOverride}
                 isInvalid={
@@ -167,10 +186,14 @@ export const SettingsForm = ({
                 onClear={() => setSettleUpLink("")}
               />
             </section>
-            <section className="flex flex-col gap-2 rounded-md bg-white p-4 shadow dark:bg-foreground-100">
+            <section className="flex flex-col gap-3 rounded-xl border border-foreground-200 bg-white p-4 shadow-sm dark:border-white/10 dark:bg-foreground-50/80">
               <h2 className="text-lg font-semibold">Theme</h2>
               <Select
                 label="Theme"
+                variant="bordered"
+                classNames={{
+                  trigger: "dark:border-white/15 dark:bg-background/50",
+                }}
                 selectedKeys={mounted ? [theme ?? "system"] : []}
                 onChange={(e) => setTheme(e.target.value)}
                 isLoading={!mounted}
