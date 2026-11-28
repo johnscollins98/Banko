@@ -1,11 +1,13 @@
-import { Button, cn } from "@heroui/react";
+import { cn } from "@heroui/react";
 import Link from "next/link";
-import { ComponentProps } from "react";
+import { ComponentProps, ReactNode } from "react";
+import { Button } from "./button";
 import { LinkStatusLoader } from "./link-status-loader";
 
-type LinkButtonProps = ComponentProps<typeof Button<typeof Link>>;
-
-type Props = LinkButtonProps & {
+type Props = Omit<ComponentProps<typeof Button>, "children" | "href"> & {
+  href: string;
+  prefetch?: ComponentProps<typeof Link>["prefetch"];
+  children: ReactNode;
   showLoader?: boolean;
 };
 

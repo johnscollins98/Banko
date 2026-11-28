@@ -5,20 +5,16 @@ import ignoreTransactionMatch from "@/lib/actions/auto-categorize/ignore-transac
 import { TransactionMatch } from "@/lib/actions/auto-categorize/match-transactions";
 import unignoreTransactionMatch from "@/lib/actions/auto-categorize/unignore-transaction-match";
 import {
-  Button,
   Checkbox,
   ModalBody,
   ModalContent,
   ModalHeader,
 } from "@heroui/react";
+import { Button } from "./button";
 import React, { useOptimistic, useTransition } from "react";
 import { PiShootingStar } from "react-icons/pi";
 import { AutoCategoriseMatchCard } from "./auto-categorise-match-card";
 import SafeModal from "./safe-modal";
-import {
-  glassButtonClassName,
-  glassIconButtonClassName,
-} from "./glass-styles";
 
 interface Props {
   matches: TransactionMatch[];
@@ -230,13 +226,15 @@ export const AutoCategoriseForm = ({ matches }: Props) => {
       <div>
         <Button
           onPress={handleOpen}
-          className={`${glassIconButtonClassName} sm:hidden`}
+          variant="glass"
+          className="!h-10 !w-10 !min-w-10 !p-0 sm:hidden"
           isIconOnly
         >
           <PiShootingStar />
         </Button>
         <Button
-          className={`hidden h-10 px-4 ${glassButtonClassName} sm:flex`}
+          variant="glass"
+          className="hidden h-10 px-4 sm:flex"
           onPress={handleOpen}
         >
           <PiShootingStar />

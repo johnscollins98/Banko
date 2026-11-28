@@ -1,14 +1,12 @@
 "use client";
 
-import { Button, Spinner, Tooltip } from "@heroui/react";
+import { Spinner, Tooltip } from "@heroui/react";
 import { signOut } from "next-auth/react";
 import { ReactNode, startTransition, useOptimistic } from "react";
 import { MdHome, MdLogout, MdSettings } from "react-icons/md";
 import { ButtonLink } from "./button-link";
-import {
-  glassCapsuleClassName,
-  glassIconButtonClassName,
-} from "./glass-styles";
+import { Button } from "./button";
+import { glassCapsuleClassName } from "./glass-styles";
 
 export default function Navbar({
   showSettings = false,
@@ -44,14 +42,13 @@ export default function Navbar({
         className={`items-center justify-between ${mobileBottomBar ? "hidden md:flex" : "flex"}`}
       >
         <div className="flex gap-2">
-          <LogoutButton iconSize={20} className={glassIconButtonClassName} />
+          <LogoutButton iconSize={20} />
           {showHome && (
-            <HomeButton iconSize={20} className={glassIconButtonClassName} />
+            <HomeButton iconSize={20} />
           )}
           {showSettings && (
             <SettingsButton
               iconSize={20}
-              className={glassIconButtonClassName}
             />
           )}
         </div>
@@ -65,7 +62,7 @@ export default function Navbar({
             paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))",
           }}
         >
-          <LogoutButton iconSize={20} className={glassIconButtonClassName} />
+          <LogoutButton iconSize={20} />
           {mobileBottomBarIsButton ? (
             mobileBottomBar
           ) : (
@@ -76,11 +73,10 @@ export default function Navbar({
           {showSettings && (
             <SettingsButton
               iconSize={20}
-              className={glassIconButtonClassName}
             />
           )}
           {showHome && (
-            <HomeButton iconSize={20} className={glassIconButtonClassName} />
+            <HomeButton iconSize={20} />
           )}
         </div>
       ) : null}
@@ -106,13 +102,7 @@ const getNavbarPaddingClassName = ({
   return `${verticalPadding} ${horizontalPadding}`;
 };
 
-const LogoutButton = ({
-  className = "",
-  iconSize,
-}: {
-  className?: string;
-  iconSize?: number;
-} = {}) => {
+const LogoutButton = ({ iconSize }: { iconSize?: number } = {}) => {
   const [loggingOut, setLoggingOut] = useOptimistic(false);
   const logoutHandler = () => {
     startTransition(async () => {
@@ -126,7 +116,8 @@ const LogoutButton = ({
         size="sm"
         href="/api/auth/signout"
         onPress={logoutHandler}
-        className={`w-9 min-w-9 ${className}`}
+        variant="glass"
+        className="!h-10 !w-10 !min-w-10 !p-0"
         aria-label="Log out"
         isDisabled={loggingOut}
       >
@@ -136,19 +127,14 @@ const LogoutButton = ({
   );
 };
 
-const HomeButton = ({
-  className = "",
-  iconSize,
-}: {
-  className?: string;
-  iconSize?: number;
-} = {}) => {
+const HomeButton = ({ iconSize }: { iconSize?: number } = {}) => {
   return (
     <Tooltip content="Home">
       <ButtonLink
         href="/"
         size="sm"
-        className={`min-w-0 ${className}`}
+        variant="glass"
+        className="!h-10 !w-10 !min-w-10 !p-0"
         prefetch
         aria-label="Home"
       >
@@ -158,19 +144,14 @@ const HomeButton = ({
   );
 };
 
-const SettingsButton = ({
-  className = "",
-  iconSize,
-}: {
-  className?: string;
-  iconSize?: number;
-} = {}) => {
+const SettingsButton = ({ iconSize }: { iconSize?: number } = {}) => {
   return (
     <Tooltip content="Settings">
       <ButtonLink
         href="/settings"
         size="sm"
-        className={`min-w-0 ${className}`}
+        variant="glass"
+        className="!h-10 !w-10 !min-w-10 !p-0"
         prefetch
         aria-label="Settings"
       >

@@ -7,7 +7,7 @@ import {
 } from "@/lib/actions/set-budget";
 import { SPENDING_CATEGORIES, SpendingCategory } from "@/lib/starling-types";
 import { Autocomplete, AutocompleteItem } from "@heroui/autocomplete";
-import { Button } from "@heroui/button";
+import { Button } from "./button";
 import { Checkbox } from "@heroui/checkbox";
 import { Divider } from "@heroui/divider";
 import {
@@ -42,7 +42,6 @@ import {
 } from "react-icons/hi2";
 import ConfirmationModal from "./confirmation-modal";
 import SafeModal from "./safe-modal";
-import { glassButtonClassName } from "./glass-styles";
 
 export interface Props {
   budgets: (Budget & { isOverride?: boolean })[];
@@ -165,7 +164,8 @@ export const BudgetForm = ({
         <DropdownTrigger>
           <Button
             startContent={<HiOutlineBanknotes size={18} />}
-            className={`!h-10 ${glassButtonClassName}`}
+            variant="glass"
+            className="!h-10"
           >
             Budgets
           </Button>
