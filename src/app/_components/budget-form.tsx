@@ -7,7 +7,7 @@ import {
 } from "@/lib/actions/set-budget";
 import { SPENDING_CATEGORIES, SpendingCategory } from "@/lib/starling-types";
 import { Autocomplete, AutocompleteItem } from "@heroui/autocomplete";
-import { Button } from "./button";
+import { Button } from "@heroui/button";
 import { Checkbox } from "@heroui/checkbox";
 import { Divider } from "@heroui/divider";
 import {
@@ -41,6 +41,7 @@ import {
   HiOutlineXMark,
 } from "react-icons/hi2";
 import ConfirmationModal from "./confirmation-modal";
+import { glassSurfaceClassName } from "./glass-styles";
 import SafeModal from "./safe-modal";
 
 export interface Props {
@@ -164,8 +165,7 @@ export const BudgetForm = ({
         <DropdownTrigger>
           <Button
             startContent={<HiOutlineBanknotes size={18} />}
-            variant="glass"
-            className="!h-10"
+            className={`!h-10 ${glassSurfaceClassName}`}
           >
             Budgets
           </Button>
@@ -247,7 +247,8 @@ export const BudgetForm = ({
               <div className="flex flex-col">
                 <span>Set To £0 From This Month</span>
                 <span className="text-xs text-default-500">
-                  Set this month to zero and carry it forward until another change.
+                  Set this month to zero and carry it forward until another
+                  change.
                 </span>
               </div>
             </div>
