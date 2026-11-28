@@ -1,19 +1,19 @@
 import { SpendingCategoryWithTotal } from "@/lib/starling-types";
+import { Budget } from "@prisma/client";
+import { Totals } from "../_contexts/main-page-context";
 import { BalanceDisplay } from "./balance-display";
 import { calculateRemainingSpend } from "./balance-overview";
-import { BudgetsWithOverride, Totals } from "./spending-summary";
 
 interface Props {
   totals: Totals<SpendingCategoryWithTotal> & { upcoming?: number };
-  budgets: BudgetsWithOverride;
+  budgetList: Budget[];
   offset: number;
 }
 
-export const CashFlowOverview = ({ totals, budgets, offset }: Props) => {
+export const CashFlowOverview = ({ totals, budgetList, offset }: Props) => {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { total, upcoming, ...otherTotals } = totals;
-
-  const budgetsWithoutTotal = budgets.filter((b) => b.category !== "total");
+  const budgetsWithoutTotal = budgetList.filter((b) => b.category !== "total");
 
   const actualCashflow = Object.values(otherTotals).reduce(
     (total, entry) => total + entry,

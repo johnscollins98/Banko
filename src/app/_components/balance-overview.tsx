@@ -5,14 +5,15 @@ import {
 } from "@/lib/starling-types";
 import getUserAccount from "@/lib/user";
 import { Divider } from "@heroui/react";
+import { Budget } from "@prisma/client";
+import { Totals } from "../_contexts/main-page-context";
 import { BalanceDisplay } from "./balance-display";
-import { BudgetsWithOverride, Totals } from "./spending-summary";
 
 export const calculateRemainingSpend = (
-  budgets: BudgetsWithOverride,
+  budgetList: Budget[],
   totals: Totals<SpendingCategory>,
 ) => {
-  return budgets.reduce((bal, { category, amount }) => {
+  return budgetList.reduce((bal, { category, amount }) => {
     const budgetPennies = amount * 100;
     const parsedCategory = stringToCategory(category);
     const totalSpendEarned = parsedCategory
@@ -35,11 +36,11 @@ export const calculateRemainingSpend = (
 
 export const BalanceOverview = async ({
   totals,
-  budgets,
+  budgetList,
   offset,
 }: {
   totals: Totals<SpendingCategoryWithTotal | "upcoming">;
-  budgets: BudgetsWithOverride;
+  budgetList: Budget[];
   offset: number;
 }) => {
   if (offset !== 0) return null;
@@ -49,7 +50,7 @@ export const BalanceOverview = async ({
 
   const balancePennies = balance.effectiveBalance.minorUnits;
 
-  const remainingBudgetSpend = calculateRemainingSpend(budgets, totals);
+  const remainingBudgetSpend = calculateRemainingSpend(budgetList, totals);
 
   const balanceAfterBudget =
     balancePennies + totals.upcoming + remainingBudgetSpend;

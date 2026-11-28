@@ -5,7 +5,7 @@ import {
   SpendingCategoryWithTotal,
 } from "@/lib/starling-types";
 import { Tooltip } from "@heroui/react";
-import { BudgetsWithOverride, Totals } from "./spending-summary";
+import { BudgetsWithOverride, Totals } from "../_contexts/main-page-context";
 
 export const CategoryChip = ({
   category,
@@ -20,7 +20,7 @@ export const CategoryChip = ({
   filterBy: SpendingCategory | null;
   setFilterBy: (v: SpendingCategory | null) => void;
 }) => {
-  const budgetObj = budgets.find((b) => b.category === category);
+  const budgetObj = budgets[category];
   const budget = budgetObj?.amount;
   const isOverride = budgetObj?.isOverride ?? false;
   const total = (totals[category] ?? 0) / 100;

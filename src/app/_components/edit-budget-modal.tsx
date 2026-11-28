@@ -11,11 +11,9 @@ import {
   ModalHeader,
 } from "@heroui/modal";
 import { Select, SelectItem } from "@heroui/react";
-import { Budget } from "@prisma/client";
 import { FormEvent, useState, useTransition } from "react";
+import { BudgetWithOverride } from "../_contexts/main-page-context";
 import SafeModal from "./safe-modal";
-
-export type BudgetWithOverride = Budget & { isOverride?: boolean };
 
 interface Props {
   isOpen: boolean;

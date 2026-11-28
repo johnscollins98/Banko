@@ -3,7 +3,6 @@
 import { formatAsGBP } from "@/lib/currency-format";
 import {
   SpendingCategory,
-  SpendingCategoryWithTotal,
   stringToCategory,
   stringToCategoryWithTotal,
 } from "@/lib/starling-types";
@@ -11,45 +10,43 @@ import { Progress } from "@heroui/progress";
 import { Budget } from "@prisma/client";
 import { useSearchParams } from "next/navigation";
 import { ReactNode } from "react";
+import {
+  BudgetsWithOverride,
+  Totals,
+  useMainPageContext,
+} from "../_contexts/main-page-context";
 import { BudgetForm } from "./budget-form";
 import { CashFlowOverview } from "./cash-flow-overview";
 import { CategoryChips } from "./category-chips";
 
-export type Totals<T extends string = SpendingCategoryWithTotal> = Record<
-  SpendingCategory | T,
-  number
->;
-export type BudgetsWithOverride = (Budget & { isOverride?: boolean })[];
-
 interface Props {
-  totals: Totals<SpendingCategoryWithTotal>;
-  budgets: BudgetsWithOverride;
   previousBudgets: Budget[];
-  startDate: Date;
-  offset: number;
   autoCategoriseForm: ReactNode;
 }
 
 export default function SpendingSummary({
-  totals,
-  budgets,
   previousBudgets,
-  startDate,
-  offset,
   autoCategoriseForm,
 }: Props) {
+  const { totals, budgets, offsetNum, startDate } = useMainPageContext();
+
+  const budgetList = Object.values(budgets);
   const searchParams = useSearchParams();
   const filterBy = stringToCategory(searchParams.get("filterBy") ?? "");
 
   return (
     <section id="spending-summary" className="text-white">
       <div className="flex flex-col gap-3">
-        <CashFlowOverview budgets={budgets} offset={offset} totals={totals} />
+        <CashFlowOverview
+          budgetList={budgetList}
+          offset={offsetNum}
+          totals={totals}
+        />
         <div className="flex flex-wrap gap-2">
-          <CategoryChips totals={totals} budgets={budgets} />
+          <CategoryChips />
         </div>
         <BudgetPercent totals={totals} budgets={budgets} filterBy={filterBy} />
-        <OverallBudgetPercent totals={totals} budgets={budgets} />
+        <OverallBudgetPercent totals={totals} budgetList={budgetList} />
         <div className="flex items-center justify-between">
           {autoCategoriseForm}
           <BudgetForm
@@ -70,12 +67,12 @@ const BudgetPercent = ({
   totals,
 }: {
   filterBy: SpendingCategory | null;
-  budgets: Budget[];
+  budgets: BudgetsWithOverride;
   totals: Totals;
 }) => {
   const category = filterBy ?? "total";
 
-  const activeBudget = budgets.find((b) => b.category === category)?.amount;
+  const activeBudget = budgets[category]?.amount;
   if (!activeBudget) return null;
 
   const activeTotal = (totals[category] ?? 0) / 100;
@@ -91,19 +88,19 @@ const BudgetPercent = ({
 
 const OverallBudgetPercent = ({
   totals,
-  budgets,
+  budgetList,
 }: {
   totals: Totals;
-  budgets: Budget[];
+  budgetList: Budget[];
 }) => {
-  const overallBudget = budgets.reduce((total, { amount }) => {
+  const overallBudget = budgetList.reduce((total, { amount }) => {
     return amount < 0 ? total + amount : total;
   }, 0);
 
   if (overallBudget === 0) return null;
 
   const totalOutOfBudget =
-    budgets.reduce((total, { category, amount }) => {
+    budgetList.reduce((total, { category, amount }) => {
       if (amount >= 0) return total;
 
       const parsedCategory = stringToCategoryWithTotal(category);

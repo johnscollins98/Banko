@@ -41,12 +41,13 @@ import {
   HiOutlineWrenchScrewdriver,
   HiOutlineXMark,
 } from "react-icons/hi2";
+import { BudgetsWithOverride } from "../_contexts/main-page-context";
 import ConfirmationModal from "./confirmation-modal";
 import { glassSurfaceClassName } from "./glass-styles";
 import SafeModal from "./safe-modal";
 
 export interface Props {
-  budgets: (Budget & { isOverride?: boolean })[];
+  budgets: BudgetsWithOverride;
   previousBudgets: Budget[];
   filterBy: SpendingCategory | null;
   startDate: Date;
@@ -69,7 +70,7 @@ export const BudgetForm = ({
 }: Props) => {
   const router = useRouter();
   const category = filterBy ?? "total";
-  const existingBudget = budgets.find((b) => b.category === category);
+  const existingBudget = budgets[category];
   const budgetStartsThisMonth =
     existingBudget &&
     new Date(existingBudget.date).getTime() === new Date(startDate).getTime();

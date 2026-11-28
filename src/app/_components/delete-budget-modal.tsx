@@ -2,10 +2,8 @@
 
 import { removeBudget } from "@/lib/actions/set-budget";
 import { stringToCategoryWithTotal } from "@/lib/starling-types";
-import { Budget } from "@prisma/client";
+import { BudgetWithOverride } from "../_contexts/main-page-context";
 import ConfirmationModal from "./confirmation-modal";
-
-export type BudgetWithOverride = Budget & { isOverride?: boolean };
 
 const formatCategory = (category: string) =>
   category

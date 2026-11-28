@@ -9,6 +9,7 @@ import { getUserSettingsCached } from "@/lib/queries/user-settings";
 import {
   SPENDING_CATEGORIES_WITH_TOTAL,
   SpendingCategory,
+  SpendingCategoryWithTotal,
 } from "@/lib/starling-types";
 import getUserAccount from "@/lib/user";
 import { UserSettings } from "@prisma/client";
@@ -20,6 +21,10 @@ import { DateNavigation } from "./_components/date-navigation";
 import Navbar from "./_components/navbar";
 import SpendingSummary from "./_components/spending-summary";
 import { TransactionFeed } from "./_components/transaction-feed";
+import {
+  BudgetWithOverride,
+  MainPageContextProvider,
+} from "./_contexts/main-page-context";
 
 const getDates = async (
   userSettings: {
@@ -67,11 +72,22 @@ export default async function Home(props: {
   const previousBudgets = await getPreviousBudgetsForUserCached(user.id, start);
   const budgetOverrides = await getBudgetOverridesForUserCached(user.id, start);
 
-  const budgets = SPENDING_CATEGORIES_WITH_TOTAL.map((category) => {
-    const override = budgetOverrides.find((o) => o.category === category);
-    const defaultBudget = defaultBudgets.find((b) => b.category === category);
-    return override ? { ...override, isOverride: true } : defaultBudget;
-  }).filter((b) => b !== undefined);
+  const budgets = SPENDING_CATEGORIES_WITH_TOTAL.reduce(
+    (acc, category) => {
+      const override = budgetOverrides.find((o) => o.category === category);
+      if (override) {
+        return { ...acc, [category]: { ...override, isOverride: true } };
+      }
+
+      const defaultBudget = defaultBudgets.find((b) => b.category === category);
+      if (defaultBudget) {
+        return { ...acc, [category]: { ...defaultBudget, isOverride: false } };
+      }
+
+      return acc;
+    },
+    {} as Partial<Record<SpendingCategoryWithTotal, BudgetWithOverride>>,
+  );
 
   const transactions = await starling.getTransactions(
     accountId,
@@ -115,57 +131,59 @@ export default async function Home(props: {
   return (
     <main className="flex h-[100lvh] flex-col bg-gradient-to-br from-pink-600 to-purple-800 md:h-dvh md:overflow-hidden">
       <div className="flex flex-1 flex-col md:min-h-0 md:flex-row">
-        <aside className="pl-safe pr-safe pt-safe pb-safe md:mr-4 md:min-h-0 md:w-[calc(25rem_+_env(safe-area-inset-left))] md:flex-none md:overflow-y-auto md:pr-0">
-          <Navbar
-            showSettings
-            rhs={
-              <div className="hidden md:block">
-                <DateNavigation dates={datesPromise} />
+        <MainPageContextProvider
+          totals={totals}
+          budgets={budgets}
+          offsetNum={offsetNum}
+          startDate={start}
+          endDate={end}
+        >
+          <aside className="pl-safe pr-safe pt-safe pb-safe md:mr-4 md:min-h-0 md:w-[calc(25rem_+_env(safe-area-inset-left))] md:flex-none md:overflow-y-auto md:pr-0">
+            <Navbar
+              showSettings
+              rhs={
+                <div className="hidden md:block">
+                  <DateNavigation dates={datesPromise} />
+                </div>
+              }
+              isTopLevelBar={false}
+              mobileBottomBar={<DateNavigation dates={datesPromise} mobile />}
+              dividerClassName="md:border-b border-gray-400"
+            />
+            <div className="md:px-0 md:pb-0 md:pt-2">
+              <div className="mt-8 flex flex-col gap-2 md:mt-0">
+                <BalanceOverview
+                  totals={totals}
+                  budgetList={Object.values(budgets)}
+                  offset={offsetNum}
+                />
+                <SpendingSummary
+                  previousBudgets={previousBudgets}
+                  autoCategoriseForm={
+                    <Suspense fallback={null}>
+                      <AutoCategoriseFormServer offset={offsetNum} />
+                    </Suspense>
+                  }
+                />
               </div>
-            }
-            isTopLevelBar={false}
-            mobileBottomBar={<DateNavigation dates={datesPromise} mobile />}
-            dividerClassName="md:border-b border-gray-400"
-          />
-          <div className="md:px-0 md:pb-0 md:pt-2">
-            <div className="mt-8 flex flex-col gap-2 md:mt-0">
-              <BalanceOverview
-                totals={totals}
-                budgets={budgets}
-                offset={offsetNum}
-              />
-              <SpendingSummary
-                budgets={budgets}
-                previousBudgets={previousBudgets}
-                startDate={start}
-                totals={totals}
-                offset={offsetNum}
-                autoCategoriseForm={
-                  <Suspense fallback={null}>
-                    <AutoCategoriseFormServer offset={offsetNum} />
-                  </Suspense>
-                }
-              />
+            </div>
+          </aside>
+          <div className="pl-safe pr-safe pb-safe md:pb-safe md:pr-safe md:pt-safe flex flex-grow flex-col bg-transparent pt-4 md:min-h-0 md:min-w-0 md:flex-1 md:overflow-hidden md:pl-0">
+            <div className="flex min-h-0 flex-1 flex-col md:overflow-hidden md:rounded-2xl md:bg-transparent md:p-0.5">
+              <div className="flex min-h-0 flex-1 flex-col md:overflow-hidden md:rounded-xl md:bg-foreground-100 md:p-3 md:dark:bg-background">
+                <TransactionFeed
+                  feedItems={feedItems}
+                  settleUpProfile={settleUpProfile}
+                  settleUpOverride={
+                    userSettings.useSettleUpLinkOverride
+                      ? userSettings.settleUpLink
+                      : null
+                  }
+                />
+              </div>
             </div>
           </div>
-        </aside>
-        <div className="pl-safe pr-safe pb-safe md:pb-safe md:pr-safe md:pt-safe flex flex-grow flex-col bg-transparent pt-4 md:min-h-0 md:min-w-0 md:flex-1 md:overflow-hidden md:pl-0">
-          <div className="flex min-h-0 flex-1 flex-col md:overflow-hidden md:rounded-2xl md:bg-transparent md:p-0.5">
-            <div className="flex min-h-0 flex-1 flex-col md:overflow-hidden md:rounded-xl md:bg-foreground-100 md:p-3 md:dark:bg-background">
-              <TransactionFeed
-                feedItems={feedItems}
-                totals={totals}
-                budgets={budgets}
-                settleUpProfile={settleUpProfile}
-                settleUpOverride={
-                  userSettings.useSettleUpLinkOverride
-                    ? userSettings.settleUpLink
-                    : null
-                }
-              />
-            </div>
-          </div>
-        </div>
+        </MainPageContextProvider>
       </div>
     </main>
   );

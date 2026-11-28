@@ -6,16 +6,12 @@ import {
   stringToCategory,
 } from "@/lib/starling-types";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useMainPageContext } from "../_contexts/main-page-context";
 import { CategoryChip } from "./category-chip";
-import { BudgetsWithOverride, Totals } from "./spending-summary";
 
-export const CategoryChips = ({
-  totals,
-  budgets,
-}: {
-  totals: Totals;
-  budgets: BudgetsWithOverride;
-}) => {
+export const CategoryChips = () => {
+  const { totals, budgets } = useMainPageContext();
+
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const filterBy = stringToCategory(searchParams.get("filterBy") ?? "");
@@ -30,6 +26,16 @@ export const CategoryChips = ({
     window.history.replaceState(null, "", url);
   };
 
+  const shouldShowCategory = (category: SpendingCategory) => {
+    const total = totals[category];
+    if (total) return true;
+
+    const budget = budgets[category];
+    if (!budget) return false;
+
+    return budget.amount !== 0 || budget.isOverride;
+  };
+
   return (
     <>
       <CategoryChip
@@ -39,11 +45,7 @@ export const CategoryChips = ({
         setFilterBy={setFilterBy}
         budgets={budgets}
       />
-      {SPENDING_CATEGORIES.filter(
-        (k) =>
-          totals[k] !== undefined ||
-          !!budgets.find((c) => c.category === k)?.amount,
-      )
+      {SPENDING_CATEGORIES.filter(shouldShowCategory)
         .toSorted((a, b) => totals[a] - totals[b])
         .map((category) => (
           <CategoryChip

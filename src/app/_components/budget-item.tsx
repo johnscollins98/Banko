@@ -2,14 +2,12 @@
 
 import { formatAsGBP } from "@/lib/currency-format";
 import { Button } from "@heroui/button";
-import { Budget } from "@prisma/client";
 import { useState } from "react";
 import { HiOutlinePencilAlt, HiOutlineTrash } from "react-icons/hi";
+import { BudgetWithOverride } from "../_contexts/main-page-context";
 import DateDisplay from "./date";
 import DeleteBudgetModal from "./delete-budget-modal";
 import EditBudgetModal from "./edit-budget-modal";
-
-export type BudgetWithOverride = Budget & { isOverride?: boolean };
 
 export const BudgetItem = ({ budget }: { budget: BudgetWithOverride }) => {
   const [removeWarningOpen, setRemoveWarningOpen] = useState(false);
