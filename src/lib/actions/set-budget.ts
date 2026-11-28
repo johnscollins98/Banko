@@ -3,13 +3,13 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { z } from "zod";
 import { db } from "../db";
-import { SPENDING_CATEGORIES } from "../starling-types";
+import { spendingCategoryWithTotalSchema } from "../starling-types";
 import { protectedAction } from "./utils";
 
 export const setBudget = protectedAction(
   z.object({
     amount: z.number(),
-    category: z.enum([...SPENDING_CATEGORIES, "total"]),
+    category: spendingCategoryWithTotalSchema,
     date: z.date(),
     isOverride: z.boolean(),
   }),
@@ -63,7 +63,7 @@ export const setBudget = protectedAction(
 
 export const removeBudget = protectedAction(
   z.object({
-    category: z.enum([...SPENDING_CATEGORIES, "total"]),
+    category: spendingCategoryWithTotalSchema,
     date: z.date(),
     isOverride: z.boolean(),
   }),
@@ -100,7 +100,7 @@ export const removeBudget = protectedAction(
 
 export const removeAllBudgetsForCategory = protectedAction(
   z.object({
-    category: z.enum([...SPENDING_CATEGORIES, "total"]),
+    category: spendingCategoryWithTotalSchema,
   }),
   async ({ category }, { user }) => {
     await db.$transaction([

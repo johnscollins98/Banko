@@ -5,17 +5,18 @@ import {
   CategoryIcons,
   SPENDING_CATEGORIES,
   SpendingCategory,
+  SpendingCategoryWithTotal,
+  stringToCategory,
+  stringToCategoryWithTotal,
 } from "@/lib/starling-types";
 import { Progress } from "@heroui/progress";
 import { Tooltip } from "@heroui/tooltip";
 import { Budget } from "@prisma/client";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ReactNode } from "react";
-import { z } from "zod";
 import { BudgetForm } from "./budget-form";
 import { CashFlowOverview } from "./cash-flow-overview";
 
-export type SpendingCategoryWithTotal = SpendingCategory | "total";
 export type Totals<T extends string = SpendingCategoryWithTotal> = Record<
   SpendingCategory | T,
   number
@@ -31,8 +32,6 @@ interface Props {
   autoCategoriseForm: ReactNode;
 }
 
-export const categorySchema = z.enum(SPENDING_CATEGORIES);
-
 export default function SpendingSummary({
   totals,
   budgets,
@@ -43,8 +42,7 @@ export default function SpendingSummary({
 }: Props) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
-  const filterBy =
-    categorySchema.safeParse(searchParams.get("filterBy")).data ?? null;
+  const filterBy = stringToCategory(searchParams.get("filterBy") ?? "");
   const setFilterBy = (category: SpendingCategory | null) => {
     const params = new URLSearchParams(searchParams.toString());
     if (category) {
@@ -106,11 +104,11 @@ const BudgetPercent = ({
   budgets,
   totals,
 }: {
-  filterBy: string | null;
+  filterBy: SpendingCategory | null;
   budgets: Budget[];
   totals: Totals;
 }) => {
-  const category = (filterBy || "total") as SpendingCategory;
+  const category = filterBy ?? "total";
 
   const activeBudget = budgets.find((b) => b.category === category)?.amount;
   if (!activeBudget) return null;
@@ -143,7 +141,8 @@ const OverallBudgetPercent = ({
     budgets.reduce((total, { category, amount }) => {
       if (amount >= 0) return total;
 
-      const spent = totals[category as SpendingCategory];
+      const parsedCategory = stringToCategoryWithTotal(category);
+      const spent = parsedCategory ? totals[parsedCategory] : undefined;
       return spent ? total + spent : total;
     }, 0) / 100;
 

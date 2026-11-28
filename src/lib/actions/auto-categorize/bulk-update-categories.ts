@@ -1,7 +1,7 @@
 "use server";
 
 import { protectedAction } from "@/lib/actions/utils";
-import { SPENDING_CATEGORIES } from "@/lib/starling-types";
+import { spendingCategorySchema } from "@/lib/starling-types";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
@@ -9,7 +9,7 @@ const bulkUpdateCategoriesSchema = z.object({
   updates: z.array(
     z.object({
       transactionId: z.string().uuid(),
-      category: z.enum(SPENDING_CATEGORIES),
+      category: spendingCategorySchema,
     }),
   ),
 });

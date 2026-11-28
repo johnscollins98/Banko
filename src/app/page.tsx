@@ -6,7 +6,10 @@ import {
   getPreviousBudgetsForUserCached,
 } from "@/lib/queries/budgets";
 import { getUserSettingsCached } from "@/lib/queries/user-settings";
-import { SPENDING_CATEGORIES, SpendingCategory } from "@/lib/starling-types";
+import {
+  SPENDING_CATEGORIES_WITH_TOTAL,
+  SpendingCategory,
+} from "@/lib/starling-types";
 import getUserAccount from "@/lib/user";
 import { UserSettings } from "@prisma/client";
 import { cookies } from "next/headers";
@@ -64,13 +67,11 @@ export default async function Home(props: {
   const previousBudgets = await getPreviousBudgetsForUserCached(user.id, start);
   const budgetOverrides = await getBudgetOverridesForUserCached(user.id, start);
 
-  const budgets = [...SPENDING_CATEGORIES, "total"]
-    .map((category) => {
-      const override = budgetOverrides.find((o) => o.category === category);
-      const defaultBudget = defaultBudgets.find((b) => b.category === category);
-      return override ? { ...override, isOverride: true } : defaultBudget;
-    })
-    .filter((b) => b !== undefined);
+  const budgets = SPENDING_CATEGORIES_WITH_TOTAL.map((category) => {
+    const override = budgetOverrides.find((o) => o.category === category);
+    const defaultBudget = defaultBudgets.find((b) => b.category === category);
+    return override ? { ...override, isOverride: true } : defaultBudget;
+  }).filter((b) => b !== undefined);
 
   const transactions = await starling.getTransactions(
     accountId,

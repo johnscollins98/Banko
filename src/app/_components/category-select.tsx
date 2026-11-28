@@ -1,6 +1,6 @@
 "use client";
 
-import { SPENDING_CATEGORIES } from "@/lib/starling-types";
+import { SPENDING_CATEGORIES_WITH_TOTAL } from "@/lib/starling-types";
 import { Autocomplete, AutocompleteItem } from "@heroui/autocomplete";
 import { useRouter } from "next/navigation";
 
@@ -23,7 +23,7 @@ export const CategorySelect = ({
 }) => {
   const router = useRouter();
 
-  const options = [...SPENDING_CATEGORIES, "total"];
+  const options = SPENDING_CATEGORIES_WITH_TOTAL;
 
   return (
     <div className={className}>

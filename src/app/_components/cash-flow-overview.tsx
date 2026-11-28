@@ -1,10 +1,7 @@
+import { SpendingCategoryWithTotal } from "@/lib/starling-types";
 import { BalanceDisplay } from "./balance-display";
 import { calculateRemainingSpend } from "./balance-overview";
-import {
-  BudgetsWithOverride,
-  SpendingCategoryWithTotal,
-  Totals,
-} from "./spending-summary";
+import { BudgetsWithOverride, Totals } from "./spending-summary";
 
 interface Props {
   totals: Totals<SpendingCategoryWithTotal> & { upcoming?: number };

@@ -1,7 +1,12 @@
 "use client";
 
 import { removeBudget, setBudget } from "@/lib/actions/set-budget";
-import { SPENDING_CATEGORIES, SpendingCategory } from "@/lib/starling-types";
+import {
+  SPENDING_CATEGORIES_WITH_TOTAL,
+  SpendingCategory,
+  SpendingCategoryWithTotal,
+  stringToCategoryWithTotal,
+} from "@/lib/starling-types";
 import { Autocomplete, AutocompleteItem } from "@heroui/autocomplete";
 import { Button } from "@heroui/button";
 import { Checkbox } from "@heroui/checkbox";
@@ -43,7 +48,7 @@ import SafeModal from "./safe-modal";
 export interface Props {
   budgets: (Budget & { isOverride?: boolean })[];
   previousBudgets: Budget[];
-  filterBy: string | null;
+  filterBy: SpendingCategory | null;
   startDate: Date;
 }
 
@@ -63,7 +68,7 @@ export const BudgetForm = ({
   startDate,
 }: Props) => {
   const router = useRouter();
-  const category = (filterBy as SpendingCategory) || "total";
+  const category = filterBy ?? "total";
   const existingBudget = budgets.find((b) => b.category === category);
   const budgetStartsThisMonth =
     existingBudget &&
@@ -84,7 +89,7 @@ export const BudgetForm = ({
   const [removeCurrentOpen, setRemoveCurrentOpen] = useState(false);
   const [amount, setAmount] = useState<string | null>(null);
   const [selectedCategory, setSelectedCategory] =
-    useState<SpendingCategory | null>(null);
+    useState<SpendingCategoryWithTotal | null>(null);
 
   const [singleMonthOnly, setSingleMonthOnly] = useState<null | boolean>(null);
 
@@ -396,12 +401,16 @@ export const BudgetForm = ({
                   isRequired
                   size="lg"
                   selectedKey={formCategory}
-                  defaultItems={[...SPENDING_CATEGORIES, "total"].map((c) => ({
+                  defaultItems={SPENDING_CATEGORIES_WITH_TOTAL.map((c) => ({
                     label: formatCategoryString(c),
                     value: c,
                   }))}
-                  onSelectionChange={(v) =>
-                    setSelectedCategory(v as SpendingCategory)
+                  onSelectionChange={(value) =>
+                    setSelectedCategory(
+                      typeof value === "string"
+                        ? stringToCategoryWithTotal(value)
+                        : null,
+                    )
                   }
                 >
                   {(item) => (

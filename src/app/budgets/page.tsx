@@ -1,4 +1,5 @@
 import { getAllBudgetsForUserAndCategoryCached } from "@/lib/queries/budgets";
+import { stringToCategoryWithTotal } from "@/lib/starling-types";
 import getUserAccount from "@/lib/user";
 import { HiOutlineCash } from "react-icons/hi";
 import BudgetItem from "../_components/budget-item";
@@ -10,12 +11,14 @@ export default async function ManageBudgets(props: {
   searchParams: Promise<Record<string, string>>;
 }) {
   const searchParams = await props.searchParams;
+  const category =
+    stringToCategoryWithTotal(searchParams.category ?? "") ?? "total";
 
   const userInfo = await getUserAccount();
 
   const budgetsForCategory = await getAllBudgetsForUserAndCategoryCached(
     userInfo.user.id,
-    searchParams.category ?? "total",
+    category,
   );
 
   return (
@@ -35,12 +38,12 @@ export default async function ManageBudgets(props: {
           <div className="mb-4 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <h1 className="text-3xl font-bold">Manage Budgets</h1>
             <RemoveBudgetsForm
-              categoryString={searchParams.category ?? "total"}
+              categoryString={category}
               numBudgets={budgetsForCategory.length}
             />
           </div>
           <div className="hidden md:block">
-            <CategorySelect value={searchParams.category ?? "total"} />
+            <CategorySelect value={category} />
           </div>
           {budgetsForCategory.length > 0 ? (
             <div className="flex flex-col gap-2">

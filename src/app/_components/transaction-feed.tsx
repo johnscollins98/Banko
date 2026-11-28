@@ -1,12 +1,11 @@
 "use client";
 
 import { orderCategoriesByPopularity } from "@/lib/ordered-categories";
-import { Transactions } from "@/lib/starling-types";
+import { stringToCategory, Transactions } from "@/lib/starling-types";
 import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import TransactionFeedDrawer from "./transaction-feed-drawer";
 import TransactionFeedList from "./transaction-feed-list";
-import { categorySchema } from "./spending-summary";
 
 interface Props {
   feedItems: Transactions["feedItems"];
@@ -25,8 +24,7 @@ export const TransactionFeed = ({
   settleUpOverride,
 }: Props) => {
   const searchParams = useSearchParams();
-  const category =
-    categorySchema.safeParse(searchParams.get("filterBy")).data ?? null;
+  const category = stringToCategory(searchParams.get("filterBy") ?? "");
 
   const filteredItems = useMemo(
     () =>

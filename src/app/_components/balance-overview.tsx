@@ -1,12 +1,12 @@
-import { SpendingCategory } from "@/lib/starling-types";
+import {
+  SpendingCategory,
+  SpendingCategoryWithTotal,
+  stringToCategory,
+} from "@/lib/starling-types";
 import getUserAccount from "@/lib/user";
 import { Divider } from "@heroui/react";
 import { BalanceDisplay } from "./balance-display";
-import {
-  BudgetsWithOverride,
-  SpendingCategoryWithTotal,
-  Totals,
-} from "./spending-summary";
+import { BudgetsWithOverride, Totals } from "./spending-summary";
 
 export const calculateRemainingSpend = (
   budgets: BudgetsWithOverride,
@@ -14,7 +14,10 @@ export const calculateRemainingSpend = (
 ) => {
   return budgets.reduce((bal, { category, amount }) => {
     const budgetPennies = amount * 100;
-    const totalSpendEarned = totals[category as SpendingCategory];
+    const parsedCategory = stringToCategory(category);
+    const totalSpendEarned = parsedCategory
+      ? totals[parsedCategory]
+      : undefined;
 
     if (totalSpendEarned === undefined) {
       return bal + budgetPennies;

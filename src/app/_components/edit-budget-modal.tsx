@@ -1,7 +1,7 @@
 "use client";
 
 import { setBudget } from "@/lib/actions/set-budget";
-import { SpendingCategory } from "@/lib/starling-types";
+import { stringToCategoryWithTotal } from "@/lib/starling-types";
 import { Button } from "@heroui/button";
 import { Input } from "@heroui/input";
 import {
@@ -51,10 +51,12 @@ export const EditBudgetModal = ({
     startTransition(async () => {
       const parsed = parseFloat(formString);
       if (isNaN(parsed)) return;
+      const category = stringToCategoryWithTotal(budget.category);
+      if (!category) return;
       const amount = parsed * (formDirection === "income" ? 1 : -1);
       await setBudget({
         amount,
-        category: budget.category as SpendingCategory,
+        category,
         date: new Date(budget.date),
         isOverride: !!budget.isOverride,
       });

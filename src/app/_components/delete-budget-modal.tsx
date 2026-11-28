@@ -1,7 +1,7 @@
 "use client";
 
 import { removeBudget } from "@/lib/actions/set-budget";
-import { SpendingCategory } from "@/lib/starling-types";
+import { stringToCategoryWithTotal } from "@/lib/starling-types";
 import { Budget } from "@prisma/client";
 import ConfirmationModal from "./confirmation-modal";
 
@@ -29,8 +29,11 @@ export const DeleteBudgetModal = ({
   onDeleted,
 }: Props) => {
   const onConfirm = async () => {
+    const category = stringToCategoryWithTotal(budget.category);
+    if (!category) return;
+
     await removeBudget({
-      category: budget.category as SpendingCategory,
+      category,
       date: new Date(budget.date),
       isOverride: !!budget.isOverride,
     });

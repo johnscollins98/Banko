@@ -2,12 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { SPENDING_CATEGORIES } from "../starling-types";
+import { spendingCategorySchema } from "../starling-types";
 import { protectedAction } from "./utils";
 
 const setCategory = protectedAction(
   z.object({
-    category: z.enum(SPENDING_CATEGORIES),
+    category: spendingCategorySchema,
     transactionId: z.string().uuid(),
   }),
   async ({ category, transactionId }, ctx) => {

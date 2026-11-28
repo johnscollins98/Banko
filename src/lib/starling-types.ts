@@ -26,6 +26,7 @@ import {
 import { GiHealthNormal } from "react-icons/gi";
 import { IoPricetag } from "react-icons/io5";
 import { MdFamilyRestroom, MdPaid, MdSubscriptions } from "react-icons/md";
+import { z } from "zod";
 
 export interface Accounts {
   accounts: {
@@ -158,16 +159,27 @@ export const SPENDING_CATEGORIES = [
   "DIVIDENDS",
 ] as const;
 
-export const stringToCategory = (
-  categoryString: string,
-): SpendingCategory | null => {
-  if (SPENDING_CATEGORIES.includes(categoryString as SpendingCategory)) {
-    return categoryString as SpendingCategory;
-  }
-  return null;
-};
-
 export type SpendingCategory = (typeof SPENDING_CATEGORIES)[number];
+export const SPENDING_CATEGORIES_WITH_TOTAL = [
+  ...SPENDING_CATEGORIES,
+  "total",
+] as const;
+
+export type SpendingCategoryWithTotal =
+  (typeof SPENDING_CATEGORIES_WITH_TOTAL)[number];
+
+export const spendingCategorySchema = z.enum(SPENDING_CATEGORIES);
+export const spendingCategoryWithTotalSchema = z.enum(
+  SPENDING_CATEGORIES_WITH_TOTAL,
+);
+
+export const stringToCategory = (value: string): SpendingCategory | null =>
+  spendingCategorySchema.safeParse(value).data ?? null;
+
+export const stringToCategoryWithTotal = (
+  value: string,
+): SpendingCategoryWithTotal | null =>
+  spendingCategoryWithTotalSchema.safeParse(value).data ?? null;
 
 export const CategoryIcons: Partial<Record<SpendingCategory, IconType>> = {
   BILLS_AND_SERVICES: BsEnvelopePaperFill,

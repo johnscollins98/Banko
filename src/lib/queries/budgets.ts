@@ -1,9 +1,10 @@
 import { unstable_cache } from "next/cache";
 import { db } from "../db";
+import { SpendingCategoryWithTotal } from "../starling-types";
 
 export const getAllBudgetsForUserAndCategory = async (
   userId: string,
-  category: string,
+  category: SpendingCategoryWithTotal,
 ) => {
   const budgets = await db.budget.findMany({
     where: { userId: userId, category: category },
