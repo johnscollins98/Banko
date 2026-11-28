@@ -11,7 +11,7 @@ import {
 } from "react";
 
 interface Props {
-  children: ReactNode;
+  children: (isExpanded: boolean) => ReactNode;
 }
 
 const SUMMARY_ID = "spending-summary";
@@ -90,7 +90,7 @@ function useSummaryGeometry(summaryId: string) {
   return geometry;
 }
 
-export default function TransactionFeedDrawer({ children }: Props) {
+export default function TransactionFeedDrawer({ children: render }: Props) {
   const geometry = useSummaryGeometry(SUMMARY_ID);
   const isLoading = geometry === null;
   const top = geometry?.top ?? 0;
@@ -236,7 +236,7 @@ export default function TransactionFeedDrawer({ children }: Props) {
             <Spinner size="sm" />
           </div>
         ) : (
-          children
+          render(isExpanded)
         )}
       </div>
     </div>

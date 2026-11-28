@@ -1,9 +1,15 @@
 "use client";
 
 import { orderCategoriesByPopularity } from "@/lib/ordered-categories";
-import { stringToCategory, Transactions } from "@/lib/starling-types";
+import {
+  SpendingCategoryWithTotal,
+  stringToCategory,
+  Transactions,
+} from "@/lib/starling-types";
 import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
+import { CategoryChips } from "./category-chips";
+import { BudgetsWithOverride, Totals } from "./spending-summary";
 import TransactionFeedDrawer from "./transaction-feed-drawer";
 import TransactionFeedList from "./transaction-feed-list";
 
@@ -11,6 +17,8 @@ interface Props {
   feedItems: Transactions["feedItems"];
   settleUpProfile: { settleUpLink: string; status: string };
   settleUpOverride: string | null;
+  totals: Totals<SpendingCategoryWithTotal>;
+  budgets: BudgetsWithOverride;
 }
 
 type FeedItemGroups = Record<
@@ -22,6 +30,8 @@ export const TransactionFeed = ({
   feedItems,
   settleUpProfile,
   settleUpOverride,
+  totals,
+  budgets,
 }: Props) => {
   const searchParams = useSearchParams();
   const category = stringToCategory(searchParams.get("filterBy") ?? "");
@@ -59,15 +69,24 @@ export const TransactionFeed = ({
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <TransactionFeedDrawer>
-        <TransactionFeedList
-          feedItems={filteredItems}
-          groupedByDay={groupedByDay}
-          categories={categories}
-          settleUpProfile={settleUpProfile}
-          settleUpOverride={settleUpOverride}
-          emptyIconSize={64}
-          className="flex flex-col gap-3 pb-4"
-        />
+        {(isExpanded) => (
+          <>
+            {isExpanded ? (
+              <div className="mb-2 flex gap-2 overflow-x-auto scrollbar-hide">
+                <CategoryChips totals={totals} budgets={budgets} />
+              </div>
+            ) : null}
+            <TransactionFeedList
+              feedItems={filteredItems}
+              groupedByDay={groupedByDay}
+              categories={categories}
+              settleUpProfile={settleUpProfile}
+              settleUpOverride={settleUpOverride}
+              emptyIconSize={64}
+              className="flex flex-col gap-3 pb-4"
+            />
+          </>
+        )}
       </TransactionFeedDrawer>
       <div className="hidden min-h-0 flex-1 flex-col gap-3 overflow-y-auto md:flex">
         <TransactionFeedList

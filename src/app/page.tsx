@@ -154,6 +154,8 @@ export default async function Home(props: {
             <div className="flex min-h-0 flex-1 flex-col md:overflow-hidden md:rounded-xl md:bg-foreground-100 md:p-3 md:dark:bg-background">
               <TransactionFeed
                 feedItems={feedItems}
+                totals={totals}
+                budgets={budgets}
                 settleUpProfile={settleUpProfile}
                 settleUpOverride={
                   userSettings.useSettleUpLinkOverride
