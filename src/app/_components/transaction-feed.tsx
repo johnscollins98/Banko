@@ -2,9 +2,12 @@
 
 import { orderCategoriesByPopularity } from "@/lib/ordered-categories";
 import { stringToCategory, Transactions } from "@/lib/starling-types";
-import { cn } from "@heroui/react";
+import { cn, Input } from "@heroui/react";
+import debounce from "lodash.debounce";
 import { useSearchParams } from "next/navigation";
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { FaSearch } from "react-icons/fa";
+import { Button } from "./button";
 import { CategoryChips } from "./category-chips";
 import TransactionFeedDrawer from "./transaction-feed-drawer";
 import TransactionFeedList from "./transaction-feed-list";
@@ -28,13 +31,24 @@ export const TransactionFeed = ({
   const searchParams = useSearchParams();
   const category = stringToCategory(searchParams.get("filterBy") ?? "");
 
-  const filteredItems = useMemo(
-    () =>
-      category
-        ? feedItems.filter((i) => i.spendingCategory === category)
-        : feedItems,
-    [feedItems, category],
-  );
+  const [textFilter, setTextFilter] = useState("");
+  const [textFilterShown, setTextFilterShown] = useState(false);
+
+  const categoryFilter = useMemo(() => {
+    if (!category) return feedItems;
+    return feedItems.filter((i) => i.spendingCategory === category);
+  }, [category, feedItems]);
+
+  const filteredItems = useMemo(() => {
+    if (!textFilter) return categoryFilter;
+    const textFilterLower = textFilter.toLowerCase();
+    return categoryFilter.filter(
+      (i) =>
+        i.reference?.toLowerCase()?.includes(textFilterLower) ||
+        i.counterPartyName?.toLowerCase()?.includes(textFilterLower) ||
+        i.spendingCategory?.toLowerCase()?.includes(textFilterLower),
+    );
+  }, [categoryFilter, textFilter]);
 
   const groupedByDay = useMemo(
     () =>
@@ -58,6 +72,30 @@ export const TransactionFeed = ({
 
   const categories = orderCategoriesByPopularity(feedItems);
 
+  const debouncedFilterChange = useMemo(() => {
+    return debounce(setTextFilter, 300);
+  }, []);
+
+  useEffect(() => {
+    return () => debouncedFilterChange.cancel();
+  });
+
+  const searchBar = useCallback(
+    (className?: string) => (
+      <Input
+        onValueChange={debouncedFilterChange}
+        variant="bordered"
+        defaultValue={textFilter}
+        placeholder="Filter..."
+        startContent={<FaSearch className="text-foreground-500" />}
+        className={className}
+        isClearable
+        onClear={() => debouncedFilterChange("")}
+      />
+    ),
+    [debouncedFilterChange, textFilter],
+  );
+
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <TransactionFeedDrawer>
@@ -69,8 +107,22 @@ export const TransactionFeed = ({
                 isExpanded && !isLoading ? "max-h-40" : "max-h-0",
               )}
             >
+              <Button
+                variant="glass"
+                isIconOnly
+                size="sm"
+                onPress={() => setTextFilterShown(!textFilterShown)}
+              >
+                <FaSearch />
+              </Button>
               <CategoryChips />
             </div>
+            {searchBar(
+              cn(
+                "overflow-hidden transition-all duration-100",
+                isExpanded && textFilterShown ? "max-h-40" : "max-h-0",
+              ),
+            )}
             <TransactionFeedList
               feedItems={filteredItems}
               groupedByDay={groupedByDay}
@@ -84,6 +136,7 @@ export const TransactionFeed = ({
         )}
       </TransactionFeedDrawer>
       <div className="hidden min-h-0 flex-1 flex-col gap-3 overflow-y-auto md:flex">
+        {searchBar()}
         <TransactionFeedList
           feedItems={filteredItems}
           groupedByDay={groupedByDay}
