@@ -12,7 +12,7 @@ import {
 import { useMainPageContext } from "../_contexts/main-page-context";
 
 interface Props {
-  children: (isExpanded: boolean) => ReactNode;
+  children: (isExpanded: boolean, isLoading: boolean) => ReactNode;
 }
 
 const SUMMARY_ID = "spending-summary";
@@ -238,7 +238,7 @@ export default function TransactionFeedDrawer({ children: render }: Props) {
             <Spinner size="sm" />
           </div>
         ) : (
-          render(isExpanded)
+          render(isExpanded, isLoading)
         )}
       </div>
     </div>

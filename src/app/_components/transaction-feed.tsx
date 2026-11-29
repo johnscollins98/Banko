@@ -2,6 +2,7 @@
 
 import { orderCategoriesByPopularity } from "@/lib/ordered-categories";
 import { stringToCategory, Transactions } from "@/lib/starling-types";
+import { cn } from "@heroui/react";
 import { useSearchParams } from "next/navigation";
 import { useMemo } from "react";
 import { CategoryChips } from "./category-chips";
@@ -60,13 +61,16 @@ export const TransactionFeed = ({
   return (
     <div className="relative flex min-h-0 flex-1 flex-col">
       <TransactionFeedDrawer>
-        {(isExpanded) => (
+        {(isExpanded, isLoading) => (
           <>
-            {isExpanded ? (
-              <div className="mb-2 flex gap-2 overflow-x-auto scrollbar-hide">
-                <CategoryChips />
-              </div>
-            ) : null}
+            <div
+              className={cn(
+                "mb-2 flex h-auto gap-2 overflow-x-auto transition-all duration-500 scrollbar-hide",
+                isExpanded && !isLoading ? "max-h-40" : "max-h-0",
+              )}
+            >
+              <CategoryChips />
+            </div>
             <TransactionFeedList
               feedItems={filteredItems}
               groupedByDay={groupedByDay}
