@@ -73,7 +73,7 @@ export default function FeedEntry({
   };
 
   const onSetSplit = (split: string) => {
-    const splitNum = parseFloat(split) + 1;
+    const splitNum = parseFloat(split || "0") + 1;
 
     if (!isNaN(splitNum) && splitNum > 0) {
       const newAmount = (
