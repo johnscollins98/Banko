@@ -5,7 +5,7 @@ import { stringToCategory, Transactions } from "@/lib/starling-types";
 import { cn, Input } from "@heroui/react";
 import debounce from "lodash.debounce";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { Ref, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FaSearch } from "react-icons/fa";
 import { Button } from "./button";
 import { CategoryChips } from "./category-chips";
@@ -80,8 +80,17 @@ export const TransactionFeed = ({
     return () => debouncedFilterChange.cancel();
   });
 
+  const searchBarRef = useRef<HTMLInputElement | null>(null);
+
+  const toggleSearchBar = useCallback(() => {
+    setTextFilterShown(!textFilterShown);
+    if (!textFilterShown && searchBarRef.current) {
+      searchBarRef.current.focus();
+    }
+  }, [textFilterShown]);
+
   const searchBar = useCallback(
-    (className?: string) => (
+    (className?: string, ref?: Ref<HTMLInputElement | null>) => (
       <Input
         onValueChange={debouncedFilterChange}
         variant="bordered"
@@ -91,6 +100,7 @@ export const TransactionFeed = ({
         size="lg"
         className={className}
         isClearable
+        ref={ref}
         onClear={() => debouncedFilterChange("")}
       />
     ),
@@ -113,7 +123,7 @@ export const TransactionFeed = ({
                   variant="glass"
                   isIconOnly
                   size="sm"
-                  onPress={() => setTextFilterShown(!textFilterShown)}
+                  onPress={toggleSearchBar}
                 >
                   <FaSearch />
                 </Button>
@@ -124,6 +134,7 @@ export const TransactionFeed = ({
                   "overflow-hidden transition-all duration-150",
                   textFilterShown ? "max-h-40" : "max-h-0",
                 ),
+                searchBarRef,
               )}
             </div>
             <TransactionFeedList
