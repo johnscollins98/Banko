@@ -103,26 +103,28 @@ export const TransactionFeed = ({
           <>
             <div
               className={cn(
-                "mb-2 flex h-auto gap-2 overflow-x-auto transition-all duration-500 scrollbar-hide",
+                "flex flex-col gap-2 overflow-hidden transition-all duration-200 ease-in-out",
                 isExpanded && !isLoading ? "max-h-40" : "max-h-0",
               )}
             >
-              <Button
-                variant="glass"
-                isIconOnly
-                size="sm"
-                onPress={() => setTextFilterShown(!textFilterShown)}
-              >
-                <FaSearch />
-              </Button>
-              <CategoryChips />
+              <div className="flex gap-2 overflow-x-auto scrollbar-hide">
+                <Button
+                  variant="glass"
+                  isIconOnly
+                  size="sm"
+                  onPress={() => setTextFilterShown(!textFilterShown)}
+                >
+                  <FaSearch />
+                </Button>
+                <CategoryChips />
+              </div>
+              {searchBar(
+                cn(
+                  "overflow-hidden transition-all duration-150",
+                  textFilterShown ? "max-h-40" : "max-h-0",
+                ),
+              )}
             </div>
-            {searchBar(
-              cn(
-                "overflow-hidden transition-all duration-100",
-                isExpanded && textFilterShown ? "max-h-40" : "max-h-0",
-              ),
-            )}
             <TransactionFeedList
               feedItems={filteredItems}
               groupedByDay={groupedByDay}
