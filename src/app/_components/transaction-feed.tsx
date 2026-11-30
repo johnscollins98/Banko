@@ -88,6 +88,7 @@ export const TransactionFeed = ({
         defaultValue={textFilter}
         placeholder="Filter..."
         startContent={<FaSearch className="text-foreground-500" />}
+        size="lg"
         className={className}
         isClearable
         onClear={() => debouncedFilterChange("")}
