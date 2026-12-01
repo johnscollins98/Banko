@@ -120,8 +120,7 @@ const CategoryDialog = ({
             <CategoryFilterControl
               onSelectCategory={handleSetCategory}
               orderedCategories={categories as SpendingCategory[]}
-              autoFocus
-            />
+                          />
           </ModalBody>
         </ModalContent>
       </SafeModal>
