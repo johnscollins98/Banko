@@ -25,6 +25,7 @@ export default async function ManageBudgets(props: {
     <div className="min-h-[100lvh] md:min-h-0">
       <Navbar
         showHome
+        mobileBottomBarIsButton
         mobileBottomBar={
           <CategorySelect
             value={searchParams.category ?? "total"}

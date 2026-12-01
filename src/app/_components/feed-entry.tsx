@@ -13,6 +13,7 @@ import { ModalBody, ModalContent, ModalHeader } from "@heroui/modal";
 import { addToast } from "@heroui/react";
 import { startTransition, useOptimistic, useState } from "react";
 import { FaChevronLeft, FaLink, FaShare } from "react-icons/fa6";
+import { CategoryFilterControl } from "./category-filter-control";
 import DateDisplay from "./date";
 import SafeModal from "./safe-modal";
 import TimeDisplay from "./time";
@@ -36,7 +37,6 @@ export default function FeedEntry({
   );
 
   const [modalOpen, setModalOpen] = useState(false);
-  const [categoryFilter, setCategoryFilter] = useState("");
 
   const [settleUp, setSettleUp] = useState(false);
   const [settleUpMessage, setSettleUpMessage] = useState(
@@ -53,7 +53,6 @@ export default function FeedEntry({
 
   const closeModal = () => {
     setModalOpen(false);
-    setCategoryFilter("");
     setSettleUp(false);
     setSettleUpMessage(feedItem.counterPartyName);
     onSetSplit("1");
@@ -252,33 +251,10 @@ export default function FeedEntry({
               </div>
             )}
             {!settleUp && (
-              <>
-                <Input
-                  label="Filter"
-                  value={categoryFilter}
-                  size="lg"
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                />
-                <div className="h-dvh max-h-72">
-                  {orderedCategories
-                    .filter((c) =>
-                      c
-                        .toLocaleLowerCase()
-                        .includes(categoryFilter.toLocaleLowerCase()),
-                    )
-                    .map((c) => (
-                      <Button
-                        className="my-1 capitalize"
-                        variant="light"
-                        fullWidth
-                        key={c}
-                        onPress={() => updateCategoryHandler(c)}
-                      >
-                        {c.replaceAll("_", " ").toLocaleLowerCase()}
-                      </Button>
-                    ))}
-                </div>
-              </>
+              <CategoryFilterControl
+                orderedCategories={orderedCategories}
+                onSelectCategory={updateCategoryHandler}
+              />
             )}
           </ModalBody>
         </ModalContent>
